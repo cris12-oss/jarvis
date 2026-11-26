@@ -14,12 +14,14 @@ Evaluación del 26 de noviembre de 2026, hora de Lima. El ensayo de funcionamien
 | Activación por voz | El navegador tiene una implementación de primer plano de la frase. El reconocimiento del navegador no activó la frase con audio de prueba inyectado. Falta validarlo con un teléfono o micrófono físico y medir falsos positivos y negativos. |
 | Seguridad | Las pruebas confirmaron HTTP 401 sin token, rechazo de un origen ajeno con HTTP 403, cierre WebSocket ante token erróneo y límites de tamaño y formato. En el acceso HTTPS temporal se verificó una ruta privada con y sin token. pip-audit consultó 36 dependencias fijadas del gateway y procesador de imágenes y no encontró vulnerabilidades conocidas en ese perfil. |
 | Acceso remoto | Un Cloudflare Quick Tunnel temporal devolvió HTTP 200, rechazó el historial sin token y transmitió fragmentos con WSS autenticado. Los procesos del túnel y su gateway se detuvieron al concluir. Falta un servidor permanente y una observación de disponibilidad. |
-| Control de Windows y ejecución de código | Se verificaron el menú y la salida del lanzador mediante Windows PowerShell. Se entrega un ejecutor manual de Python aislado en Docker. Las acciones de Windows iniciadas desde un agente y la ejecución autónoma de código quedan pendientes. |
-| Docker y PostgreSQL | GitHub Actions construyó las imágenes Docker y comprobó la persistencia de PostgreSQL tras reiniciar el gateway. La prueba de caída incrementó el contador de reinicios de Docker y conservó la memoria PostgreSQL. [Ejecución con prueba de recuperación](https://github.com/cris12-oss/jarvis/actions/runs/45902393775) |
+| Control de Windows y ejecución de código | Se verificaron el menú y la salida del lanzador mediante Windows PowerShell. Se ejecutó un programa Python benigno dentro del contenedor restringido y se comprobó que el contenedor carecía de ruta IPv4. Las acciones de Windows iniciadas desde un agente y la ejecución autónoma de código quedan pendientes. |
+| Docker y PostgreSQL | GitHub Actions construyó las imágenes Docker y comprobó la persistencia de PostgreSQL tras reiniciar el gateway. La prueba de caída incrementó el contador de reinicios de Docker y conservó la memoria PostgreSQL. [Ejecución con prueba de recuperación](https://github.com/cris12-oss/jarvis/actions/runs/45902855662) |
 | Navegador y pantalla móvil | Chromium completó el inicio de sesión y descargó JARVIS.docx. La emulación Pixel 7 no tuvo desbordamiento horizontal ni errores JavaScript. También se comprobó el manifiesto PWA y el service worker activo en ambas vistas. |
 | WebRTC y Android físico | Pendientes. El navegador usa WebSocket y PWA. |
 
 ## Repetición
+
+La validación en GitHub Actions pasó con siete pruebas Python y comprobaciones de JavaScript, Docker, PostgreSQL, reinicio automático y ejecución de Python en el contenedor. [Validación de CI](https://github.com/cris12-oss/jarvis/actions/runs/45902855662)
 
 - `python -m pytest -q` para pruebas de contrato con dobles de motor donde corresponde y datos temporales.
 - `python tests/smoke_local.py --origin http://127.0.0.1:8080` para pruebas HTTP y WebSocket conectadas a los servicios reales. Define `JARVIS_TOKEN` en el entorno.
