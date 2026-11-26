@@ -9,7 +9,7 @@ from openjarvis.server.app import create_app
 def build():
     base = os.getenv("JARVIS_PROVIDER_URL", "https://api.groq.com/openai/v1")
     upstream = urlsplit(base)
-    local = upstream.hostname in {"localhost", "127.0.0.1", "::1"}
+    local = upstream.hostname in {"localhost", "127.0.0.1", "::1", "inference"}
     if upstream.scheme != "https" and not (local and upstream.scheme == "http"):
         raise RuntimeError("El proveedor debe usar HTTPS o un servidor local.")
     key = os.getenv("OPENJARVIS_API_KEY", "")

@@ -2,6 +2,7 @@
 .env*
 .venv
 upstream
+models
 data
 __pycache__
 .pytest_cache

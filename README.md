@@ -16,10 +16,15 @@ La versión del paquete tiene pruebas ejecutadas contra servicios locales y una 
 
 Se requieren Python 3.12 para uso sin contenedores o Docker Engine con Compose para el despliegue. El perfil Compose usa PostgreSQL. El perfil de desarrollo usa SQLite salvo que configures `DATABASE_URL`. En el perfil remoto los nombres y versiones de modelos dependen del proveedor Free.
 
+## Perfil local sin Groq
+
+Con Docker activo, guarda el modelo GGUF en `models/model.gguf`, define `JARVIS_MODEL=qwen-local` en `.env` y arranca con `docker compose -f compose.yaml -f compose.offline.yaml up --build -d`. La configuración de voz local se documenta en la guía técnica.
+
 ## Documentación
 
 - [Manual de usuario](docs/manual.md)
 - [Arquitectura, despliegue y mantenimiento](docs/tecnica.md)
+- [Despliegue en Render Free](docs/render.md)
 - [Auditoría de repositorios](docs/auditoria.md)
 - [Costos y límites](docs/costos.md)
 - [Informe de pruebas](docs/pruebas.md)

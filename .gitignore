@@ -6,6 +6,7 @@ __pycache__/
 .pytest_cache/
 data/
 upstream/
+models/
 *.sqlite*
 *.log
 *.pyc

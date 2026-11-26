@@ -7,6 +7,7 @@ from pathlib import Path
 class Store:
     def __init__(self):
         self.dsn = os.getenv("DATABASE_URL")
+        self.private_schema = bool(self.dsn) and os.getenv("JARVIS_PRIVATE_SCHEMA") == "1"
         self.path = Path(os.getenv("JARVIS_DATABASE", "data/jarvis.sqlite3"))
 
     @contextmanager
@@ -18,6 +19,8 @@ class Store:
             db = sqlite3.connect(self.path)
         try:
             with db:
+                if self.private_schema:
+                    db.execute("SET LOCAL search_path TO jarvis_private, pg_catalog")
                 yield db
         finally:
             db.close()
@@ -32,6 +35,9 @@ class Store:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         identity = "BIGINT GENERATED ALWAYS AS IDENTITY" if self.dsn else "INTEGER"
         with self.connection() as db:
+            if self.private_schema:
+                db.execute("CREATE SCHEMA IF NOT EXISTS jarvis_private")
+                db.execute("REVOKE ALL ON SCHEMA jarvis_private FROM PUBLIC")
             self.query(db, f"""CREATE TABLE IF NOT EXISTS messages (
                 id {identity} PRIMARY KEY, role TEXT NOT NULL, content TEXT NOT NULL
             )""")

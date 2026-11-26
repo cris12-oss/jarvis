@@ -46,6 +46,28 @@ jobs:
           test "$current_restarts" -gt "$initial_restarts"
           curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/health
           curl --fail --silent -H "Authorization: Bearer $JARVIS_TOKEN" http://127.0.0.1:8080/api/history | jq -e '.[-1].content == "memoria PostgreSQL"'
+      - name: Probar imagen de Render con PostgreSQL TLS
+        run: |
+          docker build -t jarvis-render-ci -f Dockerfile.render .
+          db="$(docker compose ps -q db)"
+          tls="$(mktemp -d)"
+          openssl req -newkey rsa:2048 -nodes -x509 -days 1 -subj '/CN=db' \
+            -keyout "$tls/server.key" -out "$tls/server.crt"
+          docker cp "$tls/server.key" "$db:/var/lib/postgresql/data/server.key"
+          docker cp "$tls/server.crt" "$db:/var/lib/postgresql/data/server.crt"
+          docker compose exec -T -u root db sh -c 'chown postgres:postgres "$PGDATA/server.key" "$PGDATA/server.crt"; chmod 600 "$PGDATA/server.key"'
+          docker compose exec -T db psql -U jarvis -d jarvis -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET ssl TO 'on'"
+          docker compose restart db
+          docker compose up -d --wait --wait-timeout 45 db
+          network="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' "$db")"
+          docker run -d --name jarvis-render-ci --network "$network" --memory 512m --cpus 0.5 \
+            -p 127.0.0.1:8686:10000 -e JARVIS_TOKEN -e OPENJARVIS_API_KEY -e GROQ_API_KEY \
+            -e JARVIS_ORIGIN=http://127.0.0.1:8686 \
+            -e "DATABASE_URL=postgresql://jarvis:$POSTGRES_PASSWORD@db/jarvis?sslmode=require" jarvis-render-ci
+          curl --fail --silent --retry 25 --retry-all-errors --retry-delay 2 http://127.0.0.1:8686/health
+          docker exec jarvis-render-ci /opt/app/bin/python -c 'from jarvis.store import Store; Store().save_turn("prueba render", "memoria privada TLS")'
+          curl --fail --silent -H "Authorization: Bearer $JARVIS_TOKEN" http://127.0.0.1:8686/api/history | jq -e '.[-1].content == "memoria privada TLS"'
+          docker compose exec -T db psql -U jarvis -d jarvis -tAc "SELECT to_regclass('jarvis_private.messages') IS NOT NULL" | grep -qx t
       - name: Probar Python en el contenedor aislado
         shell: pwsh
         run: |
@@ -60,6 +82,8 @@ jobs:
       - name: Recoger diagnóstico y apagar
         if: always()
         run: |
+          docker logs jarvis-render-ci || true
+          docker rm -f jarvis-render-ci || true
           docker compose ps || true
           docker compose logs --tail=30 gateway db || true
           docker compose down -v || true

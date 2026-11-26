@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: jarvis-personal
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: JARVIS_TOKEN
+        generateValue: true
+      - key: OPENJARVIS_API_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: JARVIS_MODEL
+        value: openai/gpt-oss-20b
