@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e151b">
+<title>JARVIS · Asistente personal</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="icon" href="/assets/icon.png">
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true"></span><strong>JARVIS</strong></div><output id="connection">Sesión cerrada</output></header>
+<main>
+<section id="access" class="panel access">
+<h1>Tu asistente personal</h1>
+<p>Introduce el token de acceso para abrir una sesión.</p>
+<form id="login"><label for="token">Token</label><div class="controls"><input id="token" type="password" required minlength="32" autocomplete="off"><button>Conectar</button></div></form>
+</section>
+<div id="workspace" class="layout" hidden>
+<section class="panel conversation">
+<div class="section-heading"><div><h1>Conversación</h1><output id="timing"></output></div><button id="clear" class="plain">Borrar historial</button></div>
+<div id="messages" class="messages" aria-label="Mensajes"></div>
+<form id="compose">
+<label for="prompt">Mensaje</label>
+<textarea id="prompt" rows="3" maxlength="4000" placeholder="¿En qué puedo ayudarte?"></textarea>
+<div class="controls">
+<button id="send">Enviar</button><button type="button" class="plain" id="stop">Interrumpir</button>
+<button type="button" class="plain" id="mic">Grabar</button><button type="button" class="plain" id="wake" aria-pressed="false">Hola, Jarvis</button>
+<label class="toggle"><input type="checkbox" id="speech"> Leer respuestas</label>
+</div></form>
+</section>
+<aside class="sidebar">
+<section class="panel tools"><h2>Tareas</h2>
+<p>Usan el mensaje del cuadro de conversación.</p>
+<div class="controls"><button class="plain" data-mode="research">Investigar</button><button class="plain" data-mode="web">Buscar en Wikipedia</button><button class="plain" data-mode="chat">Enviar a segundo plano</button></div>
+<div id="tasks"></div></section>
+<section class="panel tools"><h2>Archivos</h2><div class="controls"><label for="media">Transcribir audio o video</label><input id="media" type="file" accept="audio/*,video/*"><label for="image">Analizar imagen</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp"><button class="plain" id="download" disabled>Exportar respuesta a Word</button></div></section>
+<section class="panel tools"><h2>Servicios</h2><dl id="services"></dl><button id="logout" class="plain">Cerrar sesión</button></section>
+</aside>
+</div>
+<p id="notice" role="status"></p>
+</main>
+</body>
+</html>

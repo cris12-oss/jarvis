@@ -1,0 +1,58 @@
+services:
+  gateway:
+    build: .
+    environment:
+      JARVIS_TOKEN: ${JARVIS_TOKEN:?define JARVIS_TOKEN}
+      JARVIS_ORIGIN: ${JARVIS_ORIGIN:?define JARVIS_ORIGIN}
+      JARVIS_MODEL: ${JARVIS_MODEL:-openai/gpt-oss-20b}
+      OPENJARVIS_URL: http://openjarvis:8000
+      OPENJARVIS_API_KEY: ${OPENJARVIS_API_KEY:?define OPENJARVIS_API_KEY}
+      MICROSOFT_JARVIS_URL: http://multimedia:8004
+      DATABASE_URL: postgresql://jarvis:${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}@db/jarvis
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  openjarvis:
+    build:
+      context: .
+      dockerfile: Dockerfile.openjarvis
+    environment:
+      OPENJARVIS_API_KEY: ${OPENJARVIS_API_KEY:?define OPENJARVIS_API_KEY}
+      JARVIS_MODEL: ${JARVIS_MODEL:-openai/gpt-oss-20b}
+      JARVIS_PROVIDER_KEY: ${GROQ_API_KEY:?define GROQ_API_KEY de una cuenta Free}
+      JARVIS_PROVIDER_URL: https://api.groq.com/openai/v1
+    restart: unless-stopped
+  multimedia:
+    build:
+      context: .
+      dockerfile: Dockerfile.multimedia
+    environment:
+      OPENJARVIS_URL: http://openjarvis:8000
+      OPENJARVIS_API_KEY: ${OPENJARVIS_API_KEY:?define OPENJARVIS_API_KEY}
+      JARVIS_MODEL: ${JARVIS_MODEL:-openai/gpt-oss-20b}
+    restart: unless-stopped
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: jarvis
+      POSTGRES_USER: jarvis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jarvis -d jarvis"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  postgres:

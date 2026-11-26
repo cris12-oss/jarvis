@@ -1,0 +1,52 @@
+[
+  {
+    "repo": "asweigart/pyautogui",
+    "clone_exit": 0,
+    "sha": "b4255d0be42c377154c7d92337d7f8515fc63234"
+  },
+  {
+    "repo": "browser-use/browser-use",
+    "clone_exit": 0,
+    "sha": "94784c1f7ecb6b0a5f565b7f9fba59e395b7e048"
+  },
+  {
+    "repo": "dscripka/openWakeWord",
+    "clone_exit": 0,
+    "sha": "368c03716d1e92591906a84949bc477f3a834455"
+  },
+  {
+    "repo": "FFmpeg/FFmpeg",
+    "clone_exit": 0,
+    "sha": "fa456433196deda8677258e695f6614d0f094c38"
+  },
+  {
+    "repo": "hexgrad/kokoro",
+    "clone_exit": 0,
+    "sha": "dfb907a02bba8152ca444717ca5d78747ccb4bec"
+  },
+  {
+    "repo": "home-assistant/core",
+    "clone_exit": 0,
+    "sha": "9882010fb2e5f5b571a9cfa3336661b59d16deca"
+  },
+  {
+    "repo": "livekit/agents",
+    "clone_exit": 0,
+    "sha": "0677f498056419e4105119c4decb24e4823bd7f6"
+  },
+  {
+    "repo": "openinterpreter/openinterpreter",
+    "clone_exit": 0,
+    "sha": "520887a24c38c186a4d53e54b9c8b5e4dab95cf6"
+  },
+  {
+    "repo": "pipecat-ai/pipecat",
+    "clone_exit": 0,
+    "sha": "fee4ac22770383be4dccb381457252402610cea4"
+  },
+  {
+    "repo": "SYSTRAN/faster-whisper",
+    "clone_exit": 0,
+    "sha": "6cb639e70786aea42b9233006ae60eaf07190bdb"
+  }
+]

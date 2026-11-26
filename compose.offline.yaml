@@ -1,0 +1,11 @@
+services:
+  openjarvis:
+    environment:
+      JARVIS_PROVIDER_KEY: ""
+      JARVIS_PROVIDER_URL: http://inference:8091/v1
+  inference:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["--host","0.0.0.0","--port","8091","--model","/models/model.gguf","--alias","${JARVIS_MODEL:-openai/gpt-oss-20b}","--ctx-size","3072","--no-webui"]
+    volumes:
+      - "${JARVIS_MODELS_DIR:-./models}:/models:ro"
+    restart: unless-stopped

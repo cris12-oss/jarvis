@@ -1,0 +1,4 @@
+-r requirements.multimedia.in
+faster-whisper
+av<19
+piper-tts
