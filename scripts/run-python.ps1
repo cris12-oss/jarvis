@@ -9,7 +9,7 @@ $source = Get-Item -LiteralPath $Path
 if ($source.PSIsContainer -or $source.Length -gt 65536) { throw 'Se requiere un archivo de hasta 64 KiB.' }
 $container = 'jarvis-python-' + [Guid]::NewGuid().ToString('N')
 $image = 'python:3.12-slim'
-$docker = (Get-Command docker -CommandType Application).Source
+$docker = (Get-Command docker -CommandType Application | Select-Object -First 1).Source
 $runner = [Diagnostics.ProcessStartInfo]::new()
 $runner.FileName = $docker
 $runner.Arguments = "run --pull=never --rm -i --name $container --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --cpus 0.5 --pids-limit 16 --user 65534:65534 $image python -I -B -"

@@ -378,8 +378,7 @@ byId("image").onchange = async event => {
     }});
     const result = await response.json();
     if (token !== state.token) return;
-    const interpretation = result.interpretation ? "\n\nInterpretación del modelo\n" + result.interpretation : "";
-    message("assistant", result.message + interpretation);
+    message("assistant", result.message);
     notice("");
   } catch (error) {
     if (token === state.token) notice(error.message);
