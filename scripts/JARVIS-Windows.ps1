@@ -17,6 +17,7 @@ do {
     Write-Host '4. Abrir Documentos'
     Write-Host '0. Salir'
     $choice = Read-Host 'Selecciona una acción local'
+    if ([string]::IsNullOrWhiteSpace($choice)) { return }
     switch ($choice) {
         '1' { Start-Process $Url.AbsoluteUri }
         '2' { Start-Process (Join-Path ([Environment]::SystemDirectory) 'notepad.exe') }
