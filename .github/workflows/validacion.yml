@@ -32,9 +32,31 @@ jobs:
           docker compose build
           docker compose up -d --wait --wait-timeout 90 db gateway
           docker compose exec -T gateway python -c 'from jarvis.store import Store; Store().save_turn("prueba CI", "memoria PostgreSQL")'
-          docker compose restart gateway
+          container="$(docker compose ps -q gateway)"
+          initial_pid="$(docker inspect -f '{{.State.Pid}}' "$container")"
+          initial_restarts="$(docker inspect -f '{{.RestartCount}}' "$container")"
+          test "$initial_pid" -gt 1
+          # Termina el proceso de este contenedor para verificar la política de Docker.
+          sudo kill -KILL "$initial_pid"
+          for attempt in {1..30}; do
+            current_restarts="$(docker inspect -f '{{.RestartCount}}' "$container")"
+            if [ "$current_restarts" -gt "$initial_restarts" ]; then break; fi
+            sleep 1
+          done
+          test "$current_restarts" -gt "$initial_restarts"
           curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/health
           curl --fail --silent -H "Authorization: Bearer $JARVIS_TOKEN" http://127.0.0.1:8080/api/history | jq -e '.[-1].content == "memoria PostgreSQL"'
+      - name: Probar Python en el contenedor aislado
+        shell: pwsh
+        run: |
+          docker pull python:3.12-slim
+          $fixture = Join-Path $env:RUNNER_TEMP 'jarvis-sandbox.py'
+          @(
+            "from pathlib import Path",
+            "assert len(Path('/proc/net/route').read_text().splitlines()) == 1",
+            "print(2 + 2)"
+          ) | Set-Content -Encoding utf8 -LiteralPath $fixture
+          ./scripts/run-python.ps1 -Path $fixture
       - name: Recoger diagnóstico y apagar
         if: always()
         run: |

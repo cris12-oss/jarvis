@@ -63,6 +63,15 @@ def inspect_image(body, model):
         return {"width": width, "height": height, "format": fmt, "dominant_rgb": colors}
 
 
+def describe_image(result):
+    dimensions = f"La imagen mide {result['width']} × {result['height']} píxeles."
+    if "dominant_rgb" in result:
+        colors = ", ".join("#{:02X}{:02X}{:02X}".format(*rgb) for rgb in result["dominant_rgb"])
+        return f"{dimensions} Formato {result['format']}. Colores predominantes: {colors}."
+    return (f"{dimensions} Brillo medio {result['mean_luminance_0_255']}/255. "
+            f"Desviación del brillo {result['luminance_stddev']}/255.")
+
+
 @app.get("/__jarvis_health__")
 async def health():
     return {"status": "ok"}
@@ -111,8 +120,12 @@ async def hugginggpt(request: Request):
                 fallbacks.append("model")
             result = checked if model == "pillow-image-stats" else await asyncio.to_thread(
                 inspect_image, bytes(data), model)
-            message = await llm("response_results", {"input": prompt, "processes": result,
-                "instruction": "Responde en español. Usa los resultados adjuntos y no infieras objetos ni texto."})
-        return {"message": message, "task": selected, "model": model, "result": result, "fallbacks": fallbacks}
+            interpretation = await llm("response_results", {"input": prompt, "processes": result,
+                "instruction": "Describe estas mediciones en español e incluye el ancho y el alto. No infieras objetos ni texto."})
+            if not all(str(result[dimension]) in interpretation for dimension in ("width", "height")):
+                interpretation = None
+                fallbacks.append("summary")
+        return {"message": describe_image(result), "interpretation": interpretation,
+                "task": selected, "model": model, "result": result, "fallbacks": fallbacks}
     except (engines.EngineError, ValueError, TypeError, AttributeError, TimeoutError) as exc:
         raise HTTPException(502, "El motor no completó las etapas de HuggingGPT.") from exc

@@ -73,7 +73,10 @@ async def multimodal(body, prompt):
             result = response.json()
             if not isinstance(result, dict) or not isinstance(result.get("message"), str):
                 raise EngineError("Microsoft JARVIS no devolvió una respuesta de tarea válida.")
-            return {"message": result["message"][:16000], "task": result.get("task"),
+            commentary = result.get("interpretation")
+            return {"message": result["message"][:16000],
+                    "interpretation": commentary[:4000] if isinstance(commentary, str) else None,
+                    "task": result.get("task"),
                     "model": result.get("model"), "result": result.get("result"),
                     "fallbacks": result.get("fallbacks", [])}
     except httpx.HTTPError as exc:

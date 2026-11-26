@@ -24,6 +24,10 @@ def test_hugginggpt_stages_and_image_processing(monkeypatch):
         assert res.status_code == 200, res.text
         assert res.json()["result"]["dominant_rgb"] == [[220, 10, 20]]
         assert res.json()["result"]["width"] == 101
+        assert "101 × 51" in res.json()["message"]
+        assert "#DC0A14" in res.json()["message"]
+        assert res.json()["interpretation"] is None
+        assert res.json()["fallbacks"] == ["summary"]
         assert [stage for stage, _ in called] == ["parse_task", "choose_model", "response_results"]
         assert client.post("/hugginggpt", content=b"bad",
                            headers={"Content-Type": "application/octet-stream"}).status_code == 422
